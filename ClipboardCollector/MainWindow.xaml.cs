@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     private const int WM_CLIPBOARDUPDATE = 0x031D;
 
     // Public GitHub repo whose releases BuildRelease.ps1 uploads to
-    private const string RepoUrl = "https://github.com/kreaton/ClipboardCollector";
+    internal const string RepoUrl = "https://github.com/kreaton/ClipboardCollector";
 
     private const string FileFilter = "Markdown Files (*.md)|*.md|Text Files (*.txt)|*.txt|All Files (*.*)|*.*";
 
