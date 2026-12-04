@@ -81,6 +81,10 @@ Versions look like **1.0.42**, and the full build reads like `v1.0.42 · 2026-11
 - **The last number** is worked out by `BuildRelease.ps1`: one higher than the latest release with the same Major.Minor, or 0 for the first. It's passed to the build as `-p:BuildNumber=…`, and local builds use 0.
 - **The commit** is added by the .NET SDK from git. The build time is stamped in by `Directory.Build.props`, and `ClipboardCollector/BuildInfo.cs` puts it all together.
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each release. It is rebuilt from the commit history after every release (`.github/workflows/changelog.yml`).
+
 ## License & Authorship
 
 This project is distributed under the terms of the [MIT License](LICENSE).
