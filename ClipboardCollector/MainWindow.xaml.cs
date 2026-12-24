@@ -8,8 +8,6 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
-using Velopack;
-using Velopack.Sources;
 
 namespace ClipboardCollector;
 
@@ -43,7 +41,6 @@ public partial class MainWindow : Window
 
     private const string FileFilter = "Markdown Files (*.md)|*.md|Text Files (*.txt)|*.txt|All Files (*.*)|*.*";
 
-    private readonly UpdateManager _updateManager = new(new GithubSource(RepoUrl, accessToken: null, prerelease: false));
     private readonly AppSettings _settings = AppSettings.Load();
     private const string _baseTitle = "Clipboard Collector";
 
@@ -588,7 +585,7 @@ public partial class MainWindow : Window
 
     private async void UpdateMenuItem_Click(object sender, RoutedEventArgs e)
     {
-        if (!_updateManager.IsInstalled)
+        if (!Updater.IsAvailable)
         {
             MessageBox.Show(this, "Updates are only available in the installed app.", "Update Check", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
@@ -596,25 +593,25 @@ public partial class MainWindow : Window
 
         try
         {
-            var newVersion = await _updateManager.CheckForUpdatesAsync();
-            if (newVersion == null)
+            if (await Updater.DownloadLatestAsync() is not { } update)
             {
                 MessageBox.Show(this, "No updates available.", "Update Check", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
-            var confirm = MessageBox.Show(this,
-                $"A new version ({newVersion.TargetFullRelease.Version}) is available. Do you want to download and install it now?",
-                "Update Available", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (confirm != MessageBoxResult.Yes || !ConfirmDiscard())
+            if (Updater.IsAnotherCopyRunning())
+            {
+                MessageBox.Show(this,
+                    $"Version {update.Version} is ready. It installs when you close all open copies of the app.",
+                    "Update Available", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
+            }
 
-            _isDirty = false; // already confirmed; don't ask again while closing
-
-            await _updateManager.DownloadUpdatesAsync(newVersion);
-
-            // Install new version and restart app
-            _updateManager.ApplyUpdatesAndRestart(newVersion);
+            var confirm = MessageBox.Show(this,
+                $"Version {update.Version} is ready. Do you want to restart the app and install it now?\n\nIf you choose No, it installs when you close the app.",
+                "Update Available", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (confirm == MessageBoxResult.Yes)
+                Updater.CloseAndInstall(this);
         }
         catch (Exception ex)
         {
