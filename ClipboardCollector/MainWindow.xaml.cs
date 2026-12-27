@@ -181,23 +181,7 @@ public partial class MainWindow : Window
 
     private void AppendEntry(string text)
     {
-        var current = Editor.Text;
-        var prefix = "";
-        var trimmed = current.TrimEnd();
-        if (trimmed.Length > 0)
-        {
-            // Separate entries with a Markdown rule. It needs a blank line above, or Markdown
-            // would read the "---" as underlining the previous line into a heading.
-            var trailing = current.Substring(current.TrimEnd('\r', '\n').Length);
-            var newlines = trailing.Count(c => c == '\n');
-            prefix = new string('\n', Math.Max(0, 2 - newlines)).Replace("\n", Environment.NewLine);
-            if (!trimmed.EndsWith("---"))
-                prefix += "---" + Environment.NewLine + Environment.NewLine;
-        }
-
-        // Normalise line endings so the TextBox and the saved file agree
-        var normalised = text.Replace("\r\n", "\n").Replace("\n", Environment.NewLine).TrimEnd();
-        Editor.AppendText(prefix + normalised + Environment.NewLine);
+        Editor.AppendText(EntryText.ToAppend(Editor.Text, text));
         Editor.ScrollToEnd();
 
         _capturedCount++;

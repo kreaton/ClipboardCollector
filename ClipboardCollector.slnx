@@ -3,4 +3,5 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="ClipboardCollector/ClipboardCollector.csproj" />
+  <Project Path="ClipboardCollector.Tests/ClipboardCollector.Tests.csproj" />
 </Solution>
